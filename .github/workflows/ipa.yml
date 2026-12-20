@@ -52,6 +52,17 @@ jobs:
       - name: Build tweak payload
         run: |
           set -euo pipefail
+          # The IPA only needs the tweak dylib. The Preferences.framework private
+          # bundle is built by the Ubuntu deb workflow against Theos' patched SDK;
+          # Xcode's SDK on macOS does not ship that private framework, so drop the
+          # prefs subproject for this payload build.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("Makefile")
+          s = p.read_text()
+          s = s.replace("SUBPROJECTS += prefs\ninclude $(THEOS)/makefiles/aggregate.mk\n", "")
+          p.write_text(s)
+          PY
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
           mkdir -p payload
           if [ -f .theos/obj/EmeraldTok.dylib ]; then
