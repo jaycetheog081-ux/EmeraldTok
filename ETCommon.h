@@ -7,6 +7,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern NSString *const ETDomain;
 extern NSString *const ETChangedNotificationName;
 
@@ -77,5 +81,9 @@ NSString *ETRegionCode(void);
 
 // Geometry
 CGFloat ETButtonDiameter(void);
+
+#ifdef __cplusplus
+}
+#endif
 
 NS_ASSUME_NONNULL_END
