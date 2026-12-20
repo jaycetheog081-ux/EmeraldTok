@@ -1,0 +1,9 @@
+Package: com.emerald.emeraldtok
+Name: EmeraldTok
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: All-in-one TikTok customisation suite — fonts and text scaling, accent and brand-colour remapping, interface style, custom tab and navigation bars, tab hiding, text-based element filters, AVPlayer speed/loop/mute, haptics control, region spoofing, keep-awake, and a floating in-app editor with optional Face ID lock.
+Maintainer: jaycetheog081-ux
+Author: jaycetheog081-ux
+Section: Tweaks
+Depends: mobilesubstrate | ellekit, firmware (>= 14.0), preferenceloader
