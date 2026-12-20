@@ -3,7 +3,7 @@ INSTALL_TARGET_PROCESSES = TikTok
 ARCHS = arm64 arm64e
 
 # Default to the rootless scheme (Dopamine / palera1n rootless).
-# For a rootful package: make THEOS_PACKAGE_SCHEME=rootful package
+# For a rootful package: make THEOS_PACKAGE_SCHEME= package
 THEOS_PACKAGE_SCHEME ?= rootless
 
 include $(THEOS)/makefiles/common.mk

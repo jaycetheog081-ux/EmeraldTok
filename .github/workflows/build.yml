@@ -35,7 +35,7 @@ jobs:
       - name: Build rootful package
         run: |
           make clean
-          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootful
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=
           mkdir -p dist/rootful && cp packages/*.deb dist/rootful/
 
       - uses: actions/upload-artifact@v4

@@ -70,7 +70,7 @@ Requires [Theos](https://theos.dev) with a recent iOS SDK and LLVM toolchain.
 
 ```bash
 make package FINALPACKAGE=1                          # rootless (default)
-make THEOS_PACKAGE_SCHEME=rootful package FINALPACKAGE=1   # rootful
+make THEOS_PACKAGE_SCHEME= package FINALPACKAGE=1          # rootful
 ```
 
 The GitHub Actions workflow builds both schemes on Ubuntu and uploads the `.deb` artifacts.
