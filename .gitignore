@@ -3,8 +3,13 @@ packages/
 obj/
 build/
 dist/
+payload/
+out/
+app/Info.plist
+app/EmeraldTok.xcodeproj/
 *.deb
 *.dylib
+*.ipa
 *.o
 *.log
 .DS_Store

@@ -1,0 +1,100 @@
+name: Build EmeraldTok IPA
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "app/**"
+      - "Tweak.xm"
+      - "ETCommon.*"
+      - "ETEditor.*"
+      - "ETMenuButton.*"
+      - "prefs/**"
+      - "EmeraldTok.plist"
+      - "control"
+      - "Makefile"
+      - "tools/make_icon.py"
+      - ".github/workflows/ipa.yml"
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    name: Build unsigned EmeraldTok IPA (macos arm64)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+          else
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen, xz and ldid
+        run: |
+          command -v xcodegen || brew install xcodegen
+          command -v xz || brew install xz
+          mkdir -p "$HOME/.local/bin"
+          curl -sL -o "$HOME/.local/bin/ldid" https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_macosx_arm64
+          chmod +x "$HOME/.local/bin/ldid"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install Theos
+        run: |
+          export THEOS="$HOME/theos"
+          git clone --depth 1 --recursive https://github.com/theos/theos.git "$THEOS"
+          "$THEOS/bin/install-sdk" latest
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+
+      - name: Build tweak payload
+        run: |
+          set -euo pipefail
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+          mkdir -p payload
+          if [ -f .theos/obj/EmeraldTok.dylib ]; then
+            cp .theos/obj/EmeraldTok.dylib payload/EmeraldTokTweak.dylib
+          else
+            lipo -create .theos/obj/arm64/EmeraldTok.dylib .theos/obj/arm64e/EmeraldTok.dylib -output payload/EmeraldTokTweak.dylib
+          fi
+          lipo -info payload/EmeraldTokTweak.dylib
+          ls -la payload packages
+
+      - name: Build EmeraldTok app
+        run: |
+          set -euo pipefail
+          cd app
+          xcodegen generate
+          xcodebuild -project EmeraldTok.xcodeproj -scheme EmeraldTok -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          APP=build/Build/Products/Release-iphoneos/EmeraldTok.app
+          lipo -info "$APP/EmeraldTok"
+          plutil -p "$APP/Info.plist" | head -20
+
+      - name: Bundle tweak payload, sign ad-hoc, package IPA
+        run: |
+          set -euo pipefail
+          APP=app/build/Build/Products/Release-iphoneos/EmeraldTok.app
+          cp payload/EmeraldTokTweak.dylib "$APP/EmeraldTokTweak.dylib"
+          codesign --force --sign - "$APP/EmeraldTokTweak.dylib"
+          codesign --force --sign - "$APP"
+          codesign --verify --deep --strict "$APP"
+          rm -rf out && mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          cd out
+          zip -qry ../EmeraldTok.ipa Payload
+          cd ..
+          unzip -l EmeraldTok.ipa | head -20
+          test -n "$(unzip -Z1 EmeraldTok.ipa | grep '^Payload/EmeraldTok.app/EmeraldTok$')"
+          test -n "$(unzip -Z1 EmeraldTok.ipa | grep '^Payload/EmeraldTok.app/EmeraldTokTweak.dylib$')"
+
+      - name: Upload EmeraldTok IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: EmeraldTok-ipa
+          path: EmeraldTok.ipa
+          retention-days: 14
