@@ -13,6 +13,7 @@
 #import <CoreFoundation/CoreFoundation.h>
 #import <dispatch/dispatch.h>
 #import <objc/runtime.h>
+#import <objc/message.h>
 #import "ETCommon.h"
 #import "ETMenuButton.h"
 
@@ -223,8 +224,12 @@ static void ETApplyTabBarStyle(UITabBar *bar) {
         ETConfigureItemAppearance(appearance.inlineLayoutAppearance, tint, normal);
         ETConfigureItemAppearance(appearance.compactInlineLayoutAppearance, tint, normal);
         bar.standardAppearance = appearance;
-        if (@available(iOS 15.0, *)) {
-            bar.scrollEdgeAppearance = appearance;
+        // scrollEdgeAppearance is iOS 15+; send it dynamically so the tweak
+        // also builds against the older clang-11 toolchain without the
+        // __isOSVersionAtLeast compiler-rt helper.
+        SEL scrollEdgeSel = @selector(setScrollEdgeAppearance:);
+        if ([bar respondsToSelector:scrollEdgeSel]) {
+            ((void (*)(id, SEL, id))objc_msgSend)(bar, scrollEdgeSel, appearance);
         }
         bar.barTintColor = bg;
         bar.backgroundColor = bg;
