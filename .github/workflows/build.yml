@@ -13,7 +13,11 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl git make perl ldid xz-utils libtinfo6 zip unzip fakeroot rsync libxml2
+          sudo apt-get install -y curl git make perl xz-utils libtinfo6 zip unzip fakeroot rsync
+          curl -sL -o /tmp/ldid https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64
+          chmod +x /tmp/ldid
+          sudo mv /tmp/ldid /usr/local/bin/ldid
+          ldid 2>&1 | head -2 || true
 
       - name: Install Theos
         run: |
