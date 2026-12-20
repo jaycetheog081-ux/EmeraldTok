@@ -33,7 +33,7 @@
     return spec;
 }
 
-- (NSArray *)et_buildSpecifiers {
+- (NSMutableArray *)et_buildSpecifiers {
     NSMutableArray *specs = [NSMutableArray array];
 
     [specs addObject:[PSSpecifier groupSpecifierWithName:@"General"]];
