@@ -6,6 +6,7 @@
 #import "ETEditor.h"
 #import "ETCommon.h"
 #import <stdlib.h>
+#import <objc/runtime.h>
 
 static UIColor *ETEditorBackground(void) {
     return [UIColor colorWithRed:0.027 green:0.106 blue:0.094 alpha:1.0];
@@ -155,63 +156,63 @@ static char kETValueLabelAssoc;
     NSMutableArray<ETSection *> *sections = [NSMutableArray array];
 
     [sections addObject:ETMakeSection(@"General", @"Master switch, floating button, lock, screen and haptics.", @[
-        ETRowSwitch(@"Enable EmeraldTok", kETEnabled),
-        ETRowSwitch(@"Floating button", kETShowButton),
-        ETRowSwitch(@"Lock settings (Face ID / passcode)", kETLockSettings),
-        ETRowSwitch(@"Keep screen awake", kETKeepAwake),
-        ETRowSwitch(@"Disable haptics", kETHapticsOff),
+        ETSwitchRow(@"Enable EmeraldTok", kETEnabled),
+        ETSwitchRow(@"Floating button", kETShowButton),
+        ETSwitchRow(@"Lock settings (Face ID / passcode)", kETLockSettings),
+        ETSwitchRow(@"Keep screen awake", kETKeepAwake),
+        ETSwitchRow(@"Disable haptics", kETHapticsOff),
     ])];
 
     [sections addObject:ETMakeSection(@"Fonts", @"Override UIKit fonts app-wide. Families come from the built-in iOS font catalogue; bold swaps to the family's bold face when one exists; the scale multiplies every point size. Restart TikTok to apply to existing screens.", @[
-        ETRowSwitch(@"Override fonts", kETFontEnabled),
+        ETSwitchRow(@"Override fonts", kETFontEnabled),
         ETDisclosureRow(@"Font family", kETFontFamily, @"font"),
-        ETRowSwitch(@"Bold text", kETFontBold),
+        ETSwitchRow(@"Bold text", kETFontBold),
         ETSliderRow(@"Text size scale", kETFontScale, 0.80, 1.30),
     ])];
 
     [sections addObject:ETMakeSection(@"Colours & Theme", @"Accent sets tints on windows, switches, sliders and the Emerald panel. Brand remap swaps TikTok's #FE2C55 pink and #25F4EE cyan for the accent wherever they are built with UIColor RGB initialisers. Interface style overrides every window's trait style.", @[
-        ETRowSwitch(@"Accent / tint colour", kETAccentEnabled),
+        ETSwitchRow(@"Accent / tint colour", kETAccentEnabled),
         ETDisclosureRow(@"Accent colour", kETAccentHex, @"color"),
-        ETRowSwitch(@"Replace TikTok pink & cyan", kETBrandRemap),
+        ETSwitchRow(@"Replace TikTok pink & cyan", kETBrandRemap),
         ETSegmentedRow(@"Interface style", kETStyle, @[@"System", @"Dark", @"Light"]),
-        ETRowSwitch(@"Custom tab bar", kETTabBarEnabled),
+        ETSwitchRow(@"Custom tab bar", kETTabBarEnabled),
         ETDisclosureRow(@"Tab bar background", kETTabBarHex, @"color"),
         ETDisclosureRow(@"Tab bar tint", kETTabBarTintHex, @"color"),
-        ETRowSwitch(@"Translucent tab bar", kETTabBarTranslucent),
-        ETRowSwitch(@"Custom navigation bar", kETNavBarEnabled),
+        ETSwitchRow(@"Translucent tab bar", kETTabBarTranslucent),
+        ETSwitchRow(@"Custom navigation bar", kETNavBarEnabled),
         ETDisclosureRow(@"Navigation bar background", kETNavBarHex, @"color"),
         ETDisclosureRow(@"Navigation bar tint", kETNavBarTintHex, @"color"),
     ])];
 
     [sections addObject:ETMakeSection(@"Tabs", @"Tabs are hidden by position in the tab bar controller's view controller list — 1 is the first tab. Order varies by TikTok version and region. Restart TikTok after changing.", @[
-        ETRowSwitch(@"Hide tab 1", kETHideTab1),
-        ETRowSwitch(@"Hide tab 2", kETHideTab2),
-        ETRowSwitch(@"Hide tab 3", kETHideTab3),
-        ETRowSwitch(@"Hide tab 4", kETHideTab4),
-        ETRowSwitch(@"Hide tab 5", kETHideTab5),
-        ETRowSwitch(@"Hide the whole tab bar", kETHideTabBar),
+        ETSwitchRow(@"Hide tab 1", kETHideTab1),
+        ETSwitchRow(@"Hide tab 2", kETHideTab2),
+        ETSwitchRow(@"Hide tab 3", kETHideTab3),
+        ETSwitchRow(@"Hide tab 4", kETHideTab4),
+        ETSwitchRow(@"Hide tab 5", kETHideTab5),
+        ETSwitchRow(@"Hide the whole tab bar", kETHideTabBar),
     ])];
 
     [sections addObject:ETMakeSection(@"Filters", @"Text tokens are matched case-insensitively against every UILabel and UIButton title. A matching label or button is hidden immediately; non-matching text restores it. Tokens default to Sponsored and Promoted — add Shop, LIVE, Upgrade and more.", @[
-        ETRowSwitch(@"Hide labels / buttons by text", kETHideLabelsEnabled),
+        ETSwitchRow(@"Hide labels / buttons by text", kETHideLabelsEnabled),
         ETTextFieldRow(@"Text tokens", kETHideTokens, @"Sponsored, Promoted, Shop, LIVE"),
     ])];
 
     [sections addObject:ETMakeSection(@"Playback", @"Speed multiplies AVPlayer rates while playing (0.5×–2.5×). Loop seeks back to the start when an item finishes. Mute forces player volume to zero.", @[
-        ETRowSwitch(@"Playback speed override", kETPlaybackEnabled),
+        ETSwitchRow(@"Playback speed override", kETPlaybackEnabled),
         ETSliderRow(@"Speed", kETPlaybackSpeed, 0.50, 2.50),
-        ETRowSwitch(@"Loop videos", kETLoopVideo),
-        ETRowSwitch(@"Mute audio", kETMuted),
+        ETSwitchRow(@"Loop videos", kETLoopVideo),
+        ETSwitchRow(@"Mute audio", kETMuted),
     ])];
 
     [sections addObject:ETMakeSection(@"Region", @"Region spoofing hooks NSLocale.currentLocale, autoupdatingCurrentLocale and countryCode inside TikTok so the app resolves its storefront to the selected country. Restart TikTok after changing.", @[
-        ETRowSwitch(@"Spoof content region", kETRegionEnabled),
+        ETSwitchRow(@"Spoof content region", kETRegionEnabled),
         ETDisclosureRow(@"Region", kETRegion, @"region"),
     ])];
 
     [sections addObject:ETMakeSection(@"Floating button", @"Drag the Emerald button anywhere on screen. Tap it to open this editor; shake the device as a second way in. Size scales the button without affecting TikTok's UI.", @[
         ETSliderRow(@"Button size", kETButtonScale, 0.80, 1.40),
-        ETRowInfo(@"Version", @"1.0.0"),
+        ETInfoRow(@"Version", @"1.0.0"),
     ])];
 
     NSMutableArray<ETRow *> *actions = [NSMutableArray array];
